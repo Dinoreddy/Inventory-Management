@@ -3,6 +3,8 @@ import WeeklyStockGraph from "@/components/weekly-stock-graph";
 import { getUserData } from "@/lib/auth/auth";
 import prisma from "@/lib/db";
 import { TrendingUp } from "lucide-react";
+import EmptyState from "@/components/empty-state";
+import { PackageOpen } from "lucide-react";
 
 export default async function DashboardPage() {
   const user = await getUserData();
@@ -35,6 +37,32 @@ export default async function DashboardPage() {
     orderBy: { createdAt: "desc" },
     take: 5,
   });
+
+  // Show empty state if no products
+  if (totalProducts === 0) {
+    return (
+      <>
+        <div className="mb-8">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-semibold">Dashboard</h1>
+              <p className="text-sm text-gray-500">Welcome to your dashboard</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-lg border border-gray-100 shadow-sm">
+          <EmptyState
+            icon={<PackageOpen className="h-16 w-16" />}
+            title="Welcome to your inventory!"
+            description="Start managing your inventory by adding your first product."
+            actionLabel="Add Product"
+            actionHref="/add-product"
+          />
+        </div>
+      </>
+    );
+  }
 
   // Calculate weekly stock data (last 12 weeks)
   const now = new Date();
