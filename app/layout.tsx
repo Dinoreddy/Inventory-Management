@@ -1,3 +1,5 @@
+import { authClient } from '@/lib/auth/client'; 
+import { NeonAuthUIProvider, UserButton } from '@neondatabase/auth/react'; 
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -23,11 +25,23 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        {children}
+         <NeonAuthUIProvider
+          authClient={authClient}
+          social={{
+            providers: ['google'],
+          }}
+          redirectTo="/"
+          emailOTP
+        >
+          <header className='flex justify-end items-center p-4 gap-4 h-16'>
+            <UserButton size="icon" />
+          </header>
+          {children}
+        </NeonAuthUIProvider>
       </body>
     </html>
   );
